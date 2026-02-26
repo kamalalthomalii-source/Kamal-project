@@ -1,0 +1,167 @@
+import { v } from "convex/values";
+import { mutation, query } from "./_generated/server";
+import { getAuthUserId } from "@convex-dev/auth/server";
+import { ConvexError } from "convex/values";
+
+// عرض جميع المكاتب النشطة
+export const list = query({
+  args: {},
+  handler: async (ctx) => {
+    const offices = await ctx.db
+      .query("offices")
+      .withIndex("by_active", (q) => q.eq("isActive", true))
+      .order("desc")
+      .collect();
+
+    return await Promise.all(
+      offices.map(async (office) => ({
+        ...office,
+        logoUrl: office.logo ? await ctx.storage.getUrl(office.logo) : null,
+      }))
+    );
+  },
+});
+
+// عرض جميع المكاتب (للإدارة)
+export const listAll = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      throw new ConvexError("يجب تسجيل الدخول");
+    }
+
+    const offices = await ctx.db.query("offices").order("desc").collect();
+
+    return await Promise.all(
+      offices.map(async (office) => ({
+        ...office,
+        logoUrl: office.logo ? await ctx.storage.getUrl(office.logo) : null,
+      }))
+    );
+  },
+});
+
+// الحصول على مكتب المستخدم الحالي
+export const getMine = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return null;
+
+    const office = await ctx.db
+      .query("offices")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .first();
+
+    if (!office) return null;
+
+    return {
+      ...office,
+      logoUrl: office.logo ? await ctx.storage.getUrl(office.logo) : null,
+    };
+  },
+});
+
+// إنشاء مكتب عقاري
+export const create = mutation({
+  args: {
+    name: v.string(),
+    licenseNumber: v.string(),
+    phone: v.string(),
+    email: v.string(),
+    address: v.string(),
+    city: v.string(),
+    logo: v.optional(v.id("_storage")),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      throw new ConvexError("يجب تسجيل الدخول");
+    }
+
+    // التحقق من عدم وجود مكتب للمستخدم
+    const existing = await ctx.db
+      .query("offices")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .first();
+
+    if (existing) {
+      throw new ConvexError("لديك مكتب عقاري بالفعل");
+    }
+
+    return await ctx.db.insert("offices", {
+      ...args,
+      userId,
+      isVerified: false,
+      isActive: true,
+    });
+  },
+});
+
+// تحديث مكتب
+export const update = mutation({
+  args: {
+    id: v.id("offices"),
+    name: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    email: v.optional(v.string()),
+    address: v.optional(v.string()),
+    city: v.optional(v.string()),
+    logo: v.optional(v.id("_storage")),
+    isVerified: v.optional(v.boolean()),
+    isActive: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      throw new ConvexError("يجب تسجيل الدخول");
+    }
+
+    const office = await ctx.db.get(args.id);
+    if (!office) {
+      throw new ConvexError("المكتب غير موجود");
+    }
+
+    // التحقق من الصلاحية
+    if (office.userId !== userId) {
+      throw new ConvexError("ليس لديك صلاحية لتعديل هذا المكتب");
+    }
+
+    const { id, ...updates } = args;
+    await ctx.db.patch(id, updates);
+  },
+});
+
+// حذف مكتب
+export const remove = mutation({
+  args: { id: v.id("offices") },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      throw new ConvexError("يجب تسجيل الدخول");
+    }
+
+    const office = await ctx.db.get(args.id);
+    if (!office) {
+      throw new ConvexError("المكتب غير موجود");
+    }
+
+    if (office.userId !== userId) {
+      throw new ConvexError("ليس لديك صلاحية لحذف هذا المكتب");
+    }
+
+    await ctx.db.delete(args.id);
+  },
+});
+
+// توليد رابط رفع شعار
+export const generateUploadUrl = mutation({
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      throw new ConvexError("يجب تسجيل الدخول");
+    }
+    return await ctx.storage.generateUploadUrl();
+  },
+});

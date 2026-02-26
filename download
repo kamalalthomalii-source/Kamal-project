@@ -1,0 +1,272 @@
+import { motion } from "framer-motion";
+import { Search, MapPin, Home, TrendingUp, Building2 } from "lucide-react";
+import { useState, useEffect } from "react";
+
+interface HeroProps {
+  onExplore: () => void;
+}
+
+export default function Hero({ onExplore }: HeroProps) {
+  const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
+
+  const videos = [
+    {
+      url: "https://videos.pexels.com/video-files/6343835/6343835-hd_1366_720_30fps.mp4",
+      title: "جولة داخل شقة فاخرة"
+    },
+    {
+      url: "https://videos.pexels.com/video-files/13761469/13761469-hd_1920_1080_30fps.mp4",
+      title: "أبراج حديثة"
+    },
+    {
+      url: "https://videos.pexels.com/video-files/17692981/17692981-hd_1920_1080_30fps.mp4",
+      title: "فيلا فاخرة"
+    },
+    {
+      url: "https://videos.pexels.com/video-files/19284769/19284769-hd_720_1280_30fps.mp4",
+      title: "ردهة فندق فاخر"
+    }
+  ];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentVideoIndex((prev) => (prev + 1) % videos.length);
+    }, 7000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="relative overflow-hidden">
+      {/* Hero Video Background */}
+      <div className="absolute inset-0 w-full h-[600px]">
+        {videos.map((video, index) => (
+          <video
+            key={index}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
+              index === currentVideoIndex ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <source src={video.url} type="video/mp4" />
+          </video>
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/70"></div>
+        
+        {/* Video Indicators */}
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex gap-2 z-10">
+          {videos.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentVideoIndex(index)}
+              className={`w-3 h-3 rounded-full transition-all ${
+                index === currentVideoIndex
+                  ? "bg-emerald-400 w-8"
+                  : "bg-white/50 hover:bg-white/80"
+              }`}
+              aria-label={`عرض فيديو ${index + 1}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Hero Content */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="text-center text-white"
+        >
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight">
+            اكتشف عقارك المثالي
+            <br />
+            <span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+              بجولات 360° تفاعلية
+            </span>
+          </h1>
+          <p className="text-xl sm:text-2xl text-gray-200 mb-8 max-w-3xl mx-auto">
+            استكشف العقارات بطريقة واقعية دون الحاجة للزيارة الميدانية
+          </p>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={onExplore}
+            className="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold rounded-xl shadow-xl hover:shadow-2xl transition-all flex items-center gap-2 mx-auto"
+          >
+            <Search className="w-5 h-5" />
+            استكشف العقارات
+          </motion.button>
+        </motion.div>
+
+        {/* Stats */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-16"
+        >
+          {[
+            { icon: Home, label: "عقار متاح", value: "500+" },
+            { icon: MapPin, label: "مدينة", value: "25+" },
+            { icon: TrendingUp, label: "معدل النجاح", value: "95%" },
+          ].map((stat, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 + index * 0.1 }}
+              className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20"
+            >
+              <stat.icon className="w-8 h-8 text-emerald-400 mb-3 mx-auto" />
+              <div className="text-3xl font-bold text-white mb-1">{stat.value}</div>
+              <div className="text-gray-300">{stat.label}</div>
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+
+      {/* Features Section with Overlapping Images */}
+      <div className="relative bg-gradient-to-b from-white to-emerald-50 py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
+              لماذا عين العقار؟
+            </h2>
+            <p className="text-xl text-gray-600">
+              تجربة عقارية متطورة بتقنية الجولات التفاعلية
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            {/* Text Content */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="space-y-6"
+            >
+              <div className="space-y-4">
+                <div className="flex items-start gap-4">
+                  <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center">
+                    <Search className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-2 text-start">
+                      جولات 360° واقعية
+                    </h3>
+                    <p className="text-gray-600 text-start">
+                      استكشف كل زاوية في العقار وكأنك تتجول فيه فعلياً بتقنية الواقع الافتراضي
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center">
+                    <Building2 className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-2 text-start">
+                      عقارات فاخرة في أفضل المدن
+                    </h3>
+                    <p className="text-gray-600 text-start">
+                      أفضل العقارات في الرياض وجدة والطائف وجميع المدن السعودية
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center">
+                    <Home className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-2 text-start">
+                      لوحة تحكم احترافية
+                    </h3>
+                    <p className="text-gray-600 text-start">
+                      إدارة سهلة للعقارات والاستفسارات للمكاتب العقارية
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Overlapping Images */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="relative h-[500px]"
+            >
+              {/* Image 1 - برج المملكة والفيصلية */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+                className="absolute top-0 right-0 w-64 h-72 rounded-2xl overflow-hidden shadow-2xl border-4 border-white z-30"
+              >
+                <img
+                  src="https://polished-pony-114.convex.cloud/api/storage/8ebcf18b-f1e4-402c-8a72-441a53c08544"
+                  alt="برج المملكة والفيصلية - الرياض"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+                  <p className="text-white font-semibold text-sm">الرياض</p>
+                </div>
+              </motion.div>
+
+              {/* Image 2 - بحر جدة */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.4 }}
+                className="absolute top-24 left-0 w-72 h-80 rounded-2xl overflow-hidden shadow-2xl border-4 border-white z-20"
+              >
+                <img
+                  src="https://polished-pony-114.convex.cloud/api/storage/eeadc2e0-dd8c-44a9-a50d-71c26841fa6f"
+                  alt="كورنيش جدة - البحر الأحمر"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+                  <p className="text-white font-semibold text-sm">جدة</p>
+                </div>
+              </motion.div>
+
+              {/* Image 3 - برج الطائف */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.6 }}
+                className="absolute bottom-0 right-12 w-64 h-72 rounded-2xl overflow-hidden shadow-2xl border-4 border-white z-10"
+              >
+                <img
+                  src="https://polished-pony-114.convex.cloud/api/storage/19305c9f-08c6-4f9f-94ad-edc4b775b24d"
+                  alt="مدينة الطائف"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+                  <p className="text-white font-semibold">الطائف</p>
+                </div>
+              </motion.div>
+
+              {/* Decorative Elements */}
+              <div className="absolute -top-4 -right-4 w-24 h-24 bg-emerald-400/20 rounded-full blur-2xl"></div>
+              <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-teal-400/20 rounded-full blur-2xl"></div>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,163 @@
+import { useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
+import { motion } from "framer-motion";
+import { Bed, Bath, Maximize, MapPin, Eye, Loader2, GitCompare, Check } from "lucide-react";
+import { Id } from "../../convex/_generated/dataModel";
+
+interface PropertyListProps {
+  onPropertyClick: (id: Id<"properties">) => void;
+  compareList: Id<"properties">[];
+  onAddToCompare: (id: Id<"properties">) => void;
+}
+
+export default function PropertyList({ onPropertyClick, compareList, onAddToCompare }: PropertyListProps) {
+  const properties = useQuery(api.properties.list, {});
+
+  if (properties === undefined) {
+    return (
+      <div className="flex justify-center items-center min-h-[400px]">
+        <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
+      </div>
+    );
+  }
+
+  if (properties.length === 0) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="text-center py-16 bg-white rounded-2xl shadow-lg">
+          <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-emerald-100 flex items-center justify-center">
+            <MapPin className="w-12 h-12 text-emerald-600" />
+          </div>
+          <h3 className="text-2xl font-bold text-gray-900 mb-3">لا توجد عقارات حالياً</h3>
+          <p className="text-gray-600 mb-6 max-w-md mx-auto">
+            سيتم إضافة عقارات جديدة قريباً. تابعنا للحصول على أحدث العروض!
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-8"
+      >
+        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2 text-start">
+          العقارات المتاحة
+        </h1>
+        <p className="text-gray-600 text-start">اكتشف عقارك المثالي من بين {properties.length} عقار</p>
+      </motion.div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {properties.map((property, index) => (
+          <motion.div
+            key={property._id}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1 }}
+            whileHover={{ y: -8 }}
+            className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all border border-gray-100"
+          >
+            {/* Property Image */}
+            <div 
+              className="relative h-56 overflow-hidden cursor-pointer"
+              onClick={() => onPropertyClick(property._id)}
+            >
+              {property.imageUrls && property.imageUrls[0] ? (
+                <img
+                  src={property.imageUrls[0] || ""}
+                  alt={property.title}
+                  className="w-full h-full object-cover transition-transform duration-300 hover:scale-110"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-emerald-100 to-teal-100 flex items-center justify-center">
+                  <MapPin className="w-16 h-16 text-emerald-300" />
+                </div>
+              )}
+              {property.featured && (
+                <div className="absolute top-3 right-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1 rounded-full text-sm font-semibold shadow-lg">
+                  مميز
+                </div>
+              )}
+              <div className="absolute bottom-3 right-3 bg-emerald-600 text-white px-3 py-1 rounded-lg text-sm font-semibold shadow-lg">
+                {property.status}
+              </div>
+            </div>
+
+            {/* Property Details */}
+            <div className="p-5">
+              <div onClick={() => onPropertyClick(property._id)} className="cursor-pointer">
+                <h3 className="text-xl font-bold text-gray-900 mb-2 text-start line-clamp-1">
+                  {property.title}
+                </h3>
+                <div className="flex items-center gap-2 text-gray-600 mb-3">
+                  <MapPin className="w-4 h-4 text-emerald-600" />
+                  <span className="text-sm">{property.address}</span>
+                </div>
+
+                <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-100">
+                  <div className="flex items-center gap-4 text-sm text-gray-600">
+                    <div className="flex items-center gap-1">
+                      <Bed className="w-4 h-4" />
+                      <span>{property.bedrooms}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Bath className="w-4 h-4" />
+                      <span>{property.bathrooms}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Maximize className="w-4 h-4" />
+                      <span>{property.area} م²</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between mb-3">
+                  <div className="text-start">
+                    <div className="text-2xl font-bold text-emerald-600">
+                      {property.price.toLocaleString("ar-SA")} ريال
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 text-sm text-gray-500">
+                    <Eye className="w-4 h-4" />
+                    <span>{property.views}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Compare Button */}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onAddToCompare(property._id);
+                }}
+                disabled={compareList.length >= 3 && !compareList.includes(property._id)}
+                className={`w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-semibold transition-all text-sm ${
+                  compareList.includes(property._id)
+                    ? "bg-emerald-600 text-white"
+                    : compareList.length >= 3
+                    ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                    : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                }`}
+              >
+                {compareList.includes(property._id) ? (
+                  <>
+                    <Check className="w-4 h-4" />
+                    تمت الإضافة
+                  </>
+                ) : (
+                  <>
+                    <GitCompare className="w-4 h-4" />
+                    {compareList.length >= 3 ? "الحد الأقصى 3" : "أضف للمقارنة"}
+                  </>
+                )}
+              </button>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
